@@ -1,0 +1,45 @@
+name: Forecast ECMWF IPP Kupang
+
+on:
+  schedule:
+    - cron: '23 10 * * *'   # ±18:23 WITA – run 00z resolusi 0.1° sudah lengkap
+    - cron: '23 22 * * *'   # ±06:23 WITA – run 12z
+  workflow_dispatch:
+    inputs:
+      paksa:
+        description: 'Proses ulang walau run-nya sama'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: forecast-kupang
+  cancel-in-progress: false
+
+jobs:
+  forecast:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Siapkan Python
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --quiet -r requirements.txt
+
+      - name: Ambil & olah forecast ECMWF
+        env:
+          PAKSA: ${{ inputs.paksa && '1' || '' }}
+        run: .venv/bin/python forecast_kupang.py
+
+      - name: Simpan hasil ke repo
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data
+          if git diff --cached --quiet; then echo 'Tidak ada perubahan'; exit 0; fi
+          git commit -m "Forecast ECMWF $(date -u +'%Y-%m-%d %H:%MZ')"
+          git push
