@@ -4,6 +4,8 @@ on:
   schedule:
     - cron: '23 10 * * *'   # ±18:23 WITA – run 00z resolusi 0.1° sudah lengkap
     - cron: '23 22 * * *'   # ±06:23 WITA – run 12z
+    - cron: '53 12 * * *'   # ±20:53 WITA – cadangan bila jadwal 00z terlewat
+    - cron: '53 0 * * *'    # ±08:53 WITA – cadangan bila jadwal 12z terlewat
   workflow_dispatch:
     inputs:
       paksa:
