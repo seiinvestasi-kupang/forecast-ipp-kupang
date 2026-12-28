@@ -39,6 +39,7 @@ LANGKAH_MAKS = int(os.environ.get('LANGKAH_MAKS', '198'))   # jam; cukup untuk H
 RESOL = tuple(os.environ.get('RESOL', '0p1,0p25').split(','))  # 0.1° diutamakan, 0.25° cadangan
 MENIT_SUB = 5                                                  # resolusi integrasi posisi matahari (menit)
 UA = 'forecast-ipp-kupang/1.0 (PLTS IPP Kupang monitoring; github actions)'
+SITES_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'sites.json')  # site tambahan (Monitoring Portofolio)
 
 
 def log(*a):
@@ -262,34 +263,114 @@ def tulis(run, resol, info, seri, harian, n_field):
     return doc
 
 
+def baca_sites():
+    """Daftar site tambahan dari sites.json (boleh tidak ada). Kesalahan file tidak menghentikan forecast Kupang."""
+    try:
+        with open(SITES_FILE, encoding='utf-8') as f:
+            return [s for s in json.load(f).get('sites', []) if s.get('id')]
+    except FileNotFoundError:
+        return []
+    except Exception as e:  # noqa: BLE001
+        log('sites.json tidak terbaca: %s' % e)
+        return []
+
+
+def run_sama(path, run, resol):
+    try:
+        with open(path) as f:
+            d = json.load(f)
+        return d.get('run') == run.strftime('%Y-%m-%dT%H:%MZ') and d.get('resol') == resol
+    except Exception:  # noqa: BLE001
+        return False
+
+
+def olah_site(path, run, s):
+    """Forecast satu site tambahan dari file GRIB yang sama (field global) - hasil Kupang tidak berubah.
+    Bila site punya beberapa bidang modul (mis. atap timur-barat), POA = rata-rata berbobot antar bidang."""
+    global LAT, LON, TZ_JAM, SITE_KUPANG
+    asal = (LAT, LON, TZ_JAM, SITE_KUPANG)
+    try:
+        LAT, LON, TZ_JAM = float(s['latitude_deg']), float(s['longitude_deg']), float(s['tz_offset_hours'])
+        nilai, info = baca_titik(path)
+        bidang = s.get('bidang') or [{'tilt_deg': s.get('tilt_deg', 10), 'surface_azimuth_deg': s.get('surface_azimuth_deg', 0), 'bobot': 1}]
+        hasil = []
+        for b in bidang:
+            SITE_KUPANG = {'latitude_deg': LAT, 'longitude_deg': LON, 'altitude_m': float(s.get('altitude_m', 0)),
+                           'tz_offset_hours': TZ_JAM, 'tilt_deg': float(b['tilt_deg']),
+                           'surface_azimuth_deg': float(b['surface_azimuth_deg']), 'albedo': float(s.get('albedo', 0.2))}
+            hasil.append((float(b.get('bobot', 1)), olah(run, nilai)))
+    finally:
+        LAT, LON, TZ_JAM, SITE_KUPANG = asal
+    tot = sum(w for w, _ in hasil) or 1.0
+    seri, harian = hasil[0][1]
+    for i, h in enumerate(harian):
+        h['poa'] = round(sum(w * r[1][i]['poa'] for w, r in hasil) / tot, 3)
+    for i, x in enumerate(seri):
+        x['poa'] = round(sum(w * r[0][i]['poa'] for w, r in hasil) / tot, 1)
+    return seri, harian, info, bidang
+
+
+def tulis_site(run, resol, s, info, seri, harian, bidang, n_field):
+    tz = float(s['tz_offset_hours'])
+    zona = {7.0: 'WIB', 8.0: 'WITA', 9.0: 'WIT'}.get(tz, 'UTC%+g' % tz)
+    doc = {
+        'versi': 1,
+        'site': s['id'],
+        'nama': s.get('nama', s['id']),
+        'sumber': 'ECMWF Open Data – model IFS (oper), resolusi %s°' % resol.replace('p', '.'),
+        'lisensi': 'CC BY 4.0 – https://creativecommons.org/licenses/by/4.0/',
+        'atribusi': 'Sumber data: ECMWF (European Centre for Medium-Range Weather Forecasts). Diolah: dipilih titik '
+                    '%s, dikonversi ke bidang modul (POA) dan dijumlahkan per hari %s.' % (s.get('nama', s['id']), zona),
+        'run': run.strftime('%Y-%m-%dT%H:%MZ'),
+        'resol': resol,
+        'dibuat': dt.datetime.now(dt.timezone.utc).strftime('%Y-%m-%dT%H:%MZ'),
+        'lokasi': {'lat': float(s['latitude_deg']), 'lon': float(s['longitude_deg']), 'tz': tz, 'bidang': bidang,
+                   'albedo': float(s.get('albedo', 0.2)), 'grid': info},
+        'satuan': {'harian': 'kWh/m² per hari %s' % zona, 'seri': 'W/m² rata-rata interval, waktu mulai %s' % zona, 'awan': '%'},
+        'harian': harian,
+        'seri': seri,
+        'n_field': n_field,
+    }
+    with open(os.path.join(OUT_DIR, s['id'] + '.json'), 'w') as f:
+        json.dump(doc, f, ensure_ascii=False, separators=(',', ':'))
+    return doc
+
+
 def main():
     sekarang = dt.datetime.now(dt.timezone.utc)
     if os.environ.get('SEKARANG'):
         sekarang = dt.datetime.strptime(os.environ['SEKARANG'], '%Y-%m-%dT%H:%MZ').replace(tzinfo=dt.timezone.utc)
     lama = os.path.join(OUT_DIR, 'kupang.json')
     run, resol, ada, url = pilih_run(sekarang)
-    if os.path.exists(lama) and not os.environ.get('PAKSA'):
-        try:
-            with open(lama) as f:
-                d = json.load(f)
-            if d.get('run') == run.strftime('%Y-%m-%dT%H:%MZ') and d.get('resol') == resol:
-                log('Run %s %s sudah diproses – tidak ada yang baru.' % (d['run'], resol))
-                return 0
-        except Exception:  # noqa: BLE001
-            pass
+    paksa = bool(os.environ.get('PAKSA'))
+    sites = baca_sites()
+    perlu_kupang = paksa or not run_sama(lama, run, resol)
+    perlu_site = [s for s in sites if paksa or not run_sama(os.path.join(OUT_DIR, s['id'] + '.json'), run, resol)]
+    if not perlu_kupang and not perlu_site:
+        log('Run %s %s sudah diproses – tidak ada yang baru.' % (run.strftime('%Y-%m-%dT%H:%MZ'), resol))
+        return 0
     langkah = langkah_perlu(run.hour)
     with tempfile.TemporaryDirectory() as tmp:
         path = os.path.join(tmp, 'kupang.grib2')
         n = unduh_field(run, url, ada, langkah, path)
         log('Field diunduh: %d (%.1f MB)' % (n, os.path.getsize(path) / 1e6))
-        nilai, info = baca_titik(path)
-    if not any(p == 'ssrd' for p, _ in nilai):
-        raise RuntimeError('Field ssrd tidak ditemukan')
-    seri, harian = olah(run, nilai)
-    doc = tulis(run, resol, info, seri, harian, n)
-    log('Titik grid: %s' % json.dumps(info))
-    for h in doc['harian']:
-        log('%s  GHI %.2f  POA %.2f kWh/m²  awan %s%%  %s' % (h['tgl'], h['ghi'], h['poa'], h['awan'], 'lengkap' if h['lengkap'] else 'parsial'))
+        if perlu_kupang:
+            nilai, info = baca_titik(path)
+            if not any(p == 'ssrd' for p, _ in nilai):
+                raise RuntimeError('Field ssrd tidak ditemukan')
+            seri, harian = olah(run, nilai)
+            doc = tulis(run, resol, info, seri, harian, n)
+            log('Titik grid: %s' % json.dumps(info))
+            for h in doc['harian']:
+                log('%s  GHI %.2f  POA %.2f kWh/m²  awan %s%%  %s' % (h['tgl'], h['ghi'], h['poa'], h['awan'], 'lengkap' if h['lengkap'] else 'parsial'))
+        for s in perlu_site:  # site tambahan: kegagalan satu site tidak menghentikan yang lain maupun Kupang
+            try:
+                seri_s, harian_s, info_s, bidang = olah_site(path, run, s)
+                tulis_site(run, resol, s, info_s, seri_s, harian_s, bidang, n)
+                log('Site %s – titik grid %s: %s' % (s['id'], json.dumps(info_s),
+                    ', '.join('%s POA %.2f' % (h['tgl'], h['poa']) for h in harian_s if h['lengkap'])))
+            except Exception as e:  # noqa: BLE001
+                log('Site %s gagal diproses: %s' % (s.get('id'), e))
     return 0
 
 

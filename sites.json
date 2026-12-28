@@ -1,0 +1,18 @@
+{
+  "catatan": "Site tambahan untuk forecast Monitoring Portofolio PLTS (hasil: data/<id>.json, format sama dengan kupang.json). Arah bidang memakai konvensi kompas: 0 = Utara, 90 = Timur, 180 = Selatan, 270 = Barat. Kupang tetap diatur di ghi_to_poa_kupang.py.",
+  "sites": [
+    {
+      "id": "polyfin",
+      "nama": "SEI Polyfin 2MWp (PT Polyfin Canggih Plant 2, Bandung)",
+      "latitude_deg": -6.95,
+      "longitude_deg": 107.76,
+      "altitude_m": 682,
+      "tz_offset_hours": 7.0,
+      "albedo": 0.2,
+      "bidang": [
+        {"tilt_deg": 10, "surface_azimuth_deg": 110, "bobot": 0.5, "ket": "PVsyst: tilt 10°, azimuth -70° (60 string)"},
+        {"tilt_deg": 10, "surface_azimuth_deg": 290, "bobot": 0.5, "ket": "PVsyst: tilt 10°, azimuth 110° (60 string)"}
+      ]
+    }
+  ]
+}

@@ -23,6 +23,12 @@ Prakiraan iradiasi harian untuk PLTS IPP Kupang (Oelpuah, Kabupaten Kupang, NTT 
 
 Forecast produksi (kWh per zona) dihitung di web Monitoring: POA × faktor koreksi dari sensor IMT POA × kWp × PR aktual.
 
+## Site tambahan (Monitoring Portofolio PLTS)
+
+Run yang sama juga dipakai untuk site lain di `sites.json` (koordinat, zona waktu, dan bidang modul; boleh lebih dari satu
+bidang, mis. atap timur-barat). Hasilnya `data/<id>.json` dengan format yang sama seperti `kupang.json`, dibaca web
+**Monitoring Portofolio PLTS**. Hasil Kupang tidak berubah; bila satu site gagal diproses, Kupang dan site lain tetap jalan.
+
 ## Sumber & lisensi data
 
 Sumber data: **ECMWF** (European Centre for Medium-Range Weather Forecasts) – ECMWF Open Data, lisensi
