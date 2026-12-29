@@ -1,5 +1,5 @@
 {
-  "catatan": "Site tambahan untuk forecast Monitoring Portofolio PLTS (hasil: data/<id>.json, format sama dengan kupang.json). Arah bidang memakai konvensi kompas: 0 = Utara, 90 = Timur, 180 = Selatan, 270 = Barat. Kupang tetap diatur di ghi_to_poa_kupang.py.",
+  "catatan": "Site tambahan untuk forecast Monitoring Portofolio PLTS (hasil: data/<id>.json, format sama dengan kupang.json). Arah bidang memakai konvensi kompas: 0 = Utara, 90 = Timur, 180 = Selatan, 270 = Barat. Kupang tetap diatur di ghi_to_poa_kupang.py. Azimuth PVsyst dikonversi ke kompas sesuai konvensi tiap laporan (dicek dari diagram iso-shading).",
   "sites": [
     {
       "id": "polyfin",
@@ -10,8 +10,394 @@
       "tz_offset_hours": 7.0,
       "albedo": 0.2,
       "bidang": [
-        {"tilt_deg": 10, "surface_azimuth_deg": 110, "bobot": 0.5, "ket": "PVsyst: tilt 10°, azimuth -70° (60 string)"},
-        {"tilt_deg": 10, "surface_azimuth_deg": 290, "bobot": 0.5, "ket": "PVsyst: tilt 10°, azimuth 110° (60 string)"}
+        {
+          "tilt_deg": 10,
+          "surface_azimuth_deg": 110,
+          "bobot": 0.5,
+          "ket": "PVsyst: tilt 10°, azimuth -70° (60 string)"
+        },
+        {
+          "tilt_deg": 10,
+          "surface_azimuth_deg": 290,
+          "bobot": 0.5,
+          "ket": "PVsyst: tilt 10°, azimuth 110° (60 string)"
+        }
+      ]
+    },
+    {
+      "id": "merak",
+      "nama": "IFPRO Merak (Mall Merak, Cilegon, Banten)",
+      "latitude_deg": -5.94,
+      "longitude_deg": 106.0,
+      "altitude_m": 0,
+      "tz_offset_hours": 7.0,
+      "albedo": 0.2,
+      "bidang": [
+        {
+          "tilt_deg": 10,
+          "surface_azimuth_deg": 299,
+          "bobot": 0.478,
+          "ket": "PVsyst: tilt 10°, azimuth 61° (209 modul)"
+        },
+        {
+          "tilt_deg": 10,
+          "surface_azimuth_deg": 163,
+          "bobot": 0.261,
+          "ket": "PVsyst: tilt 10°, azimuth -163° (114 modul)"
+        },
+        {
+          "tilt_deg": 10,
+          "surface_azimuth_deg": 47,
+          "bobot": 0.261,
+          "ket": "PVsyst: tilt 10°, azimuth -47° (114 modul)"
+        }
+      ]
+    },
+    {
+      "id": "bakauheni",
+      "nama": "IFPRO Bakauheni (Lampung Selatan, Lampung)",
+      "latitude_deg": -5.87,
+      "longitude_deg": 105.76,
+      "altitude_m": 5,
+      "tz_offset_hours": 7.0,
+      "albedo": 0.2,
+      "bidang": [
+        {
+          "tilt_deg": 10,
+          "surface_azimuth_deg": 7,
+          "bobot": 0.618,
+          "ket": "PVsyst: tilt 10°, azimuth -7° (217 modul)"
+        },
+        {
+          "tilt_deg": 10,
+          "surface_azimuth_deg": 123,
+          "bobot": 0.382,
+          "ket": "PVsyst: tilt 10°, azimuth -123° (134 modul)"
+        }
+      ]
+    },
+    {
+      "id": "bsh_t2d",
+      "nama": "PLTS BSH T2D (Bandara Soekarno-Hatta Terminal 2D)",
+      "latitude_deg": -6.12,
+      "longitude_deg": 106.65,
+      "altitude_m": 10,
+      "tz_offset_hours": 7.0,
+      "albedo": 0.2,
+      "bidang": [
+        {
+          "tilt_deg": 10,
+          "surface_azimuth_deg": 322,
+          "bobot": 0.082,
+          "ket": "PVsyst: tilt 10°, azimuth 38° (96 modul)"
+        },
+        {
+          "tilt_deg": 10,
+          "surface_azimuth_deg": 304,
+          "bobot": 0.082,
+          "ket": "PVsyst: tilt 10°, azimuth 56° (96 modul)"
+        },
+        {
+          "tilt_deg": 10,
+          "surface_azimuth_deg": 290,
+          "bobot": 0.082,
+          "ket": "PVsyst: tilt 10°, azimuth 70° (96 modul)"
+        },
+        {
+          "tilt_deg": 13,
+          "surface_azimuth_deg": 336,
+          "bobot": 0.068,
+          "ket": "PVsyst: tilt 13°, azimuth 24° (80 modul)"
+        },
+        {
+          "tilt_deg": 13,
+          "surface_azimuth_deg": 329,
+          "bobot": 0.055,
+          "ket": "PVsyst: tilt 13°, azimuth 31° (64 modul)"
+        },
+        {
+          "tilt_deg": 13,
+          "surface_azimuth_deg": 322,
+          "bobot": 0.055,
+          "ket": "PVsyst: tilt 13°, azimuth 38° (64 modul)"
+        },
+        {
+          "tilt_deg": 13,
+          "surface_azimuth_deg": 316,
+          "bobot": 0.055,
+          "ket": "PVsyst: tilt 13°, azimuth 44° (64 modul)"
+        },
+        {
+          "tilt_deg": 13,
+          "surface_azimuth_deg": 310,
+          "bobot": 0.055,
+          "ket": "PVsyst: tilt 13°, azimuth 50° (64 modul)"
+        },
+        {
+          "tilt_deg": 13,
+          "surface_azimuth_deg": 304,
+          "bobot": 0.055,
+          "ket": "PVsyst: tilt 13°, azimuth 56° (64 modul)"
+        },
+        {
+          "tilt_deg": 13,
+          "surface_azimuth_deg": 297,
+          "bobot": 0.055,
+          "ket": "PVsyst: tilt 13°, azimuth 63° (64 modul)"
+        },
+        {
+          "tilt_deg": 13,
+          "surface_azimuth_deg": 290,
+          "bobot": 0.055,
+          "ket": "PVsyst: tilt 13°, azimuth 70° (64 modul)"
+        },
+        {
+          "tilt_deg": 13,
+          "surface_azimuth_deg": 284,
+          "bobot": 0.055,
+          "ket": "PVsyst: tilt 13°, azimuth 76° (64 modul)"
+        },
+        {
+          "tilt_deg": 10,
+          "surface_azimuth_deg": 336,
+          "bobot": 0.041,
+          "ket": "PVsyst: tilt 10°, azimuth 24° (48 modul)"
+        },
+        {
+          "tilt_deg": 10,
+          "surface_azimuth_deg": 329,
+          "bobot": 0.041,
+          "ket": "PVsyst: tilt 10°, azimuth 31° (48 modul)"
+        },
+        {
+          "tilt_deg": 10,
+          "surface_azimuth_deg": 316,
+          "bobot": 0.041,
+          "ket": "PVsyst: tilt 10°, azimuth 44° (48 modul)"
+        },
+        {
+          "tilt_deg": 10,
+          "surface_azimuth_deg": 310,
+          "bobot": 0.041,
+          "ket": "PVsyst: tilt 10°, azimuth 50° (48 modul)"
+        },
+        {
+          "tilt_deg": 10,
+          "surface_azimuth_deg": 297,
+          "bobot": 0.041,
+          "ket": "PVsyst: tilt 10°, azimuth 63° (48 modul)"
+        },
+        {
+          "tilt_deg": 10,
+          "surface_azimuth_deg": 284,
+          "bobot": 0.041,
+          "ket": "PVsyst: tilt 10°, azimuth 76° (48 modul)"
+        }
+      ]
+    },
+    {
+      "id": "bsh_t2e",
+      "nama": "PLTS BSH T2E (Bandara Soekarno-Hatta Terminal 2E)",
+      "latitude_deg": -6.12,
+      "longitude_deg": 106.65,
+      "altitude_m": 10,
+      "tz_offset_hours": 7.0,
+      "albedo": 0.2,
+      "bidang": [
+        {
+          "tilt_deg": 10,
+          "surface_azimuth_deg": 349,
+          "bobot": 0.082,
+          "ket": "PVsyst: tilt 10°, azimuth 11° (96 modul)"
+        },
+        {
+          "tilt_deg": 10,
+          "surface_azimuth_deg": 3,
+          "bobot": 0.082,
+          "ket": "PVsyst: tilt 10°, azimuth -3° (96 modul)"
+        },
+        {
+          "tilt_deg": 10,
+          "surface_azimuth_deg": 21,
+          "bobot": 0.082,
+          "ket": "PVsyst: tilt 10°, azimuth -21° (96 modul)"
+        },
+        {
+          "tilt_deg": 13,
+          "surface_azimuth_deg": 35,
+          "bobot": 0.068,
+          "ket": "PVsyst: tilt 13°, azimuth -35° (80 modul)"
+        },
+        {
+          "tilt_deg": 13,
+          "surface_azimuth_deg": 356,
+          "bobot": 0.055,
+          "ket": "PVsyst: tilt 13°, azimuth 4° (64 modul)"
+        },
+        {
+          "tilt_deg": 13,
+          "surface_azimuth_deg": 349,
+          "bobot": 0.055,
+          "ket": "PVsyst: tilt 13°, azimuth 11° (64 modul)"
+        },
+        {
+          "tilt_deg": 13,
+          "surface_azimuth_deg": 343,
+          "bobot": 0.055,
+          "ket": "PVsyst: tilt 13°, azimuth 17° (64 modul)"
+        },
+        {
+          "tilt_deg": 13,
+          "surface_azimuth_deg": 15,
+          "bobot": 0.055,
+          "ket": "PVsyst: tilt 13°, azimuth -15° (64 modul)"
+        },
+        {
+          "tilt_deg": 13,
+          "surface_azimuth_deg": 9,
+          "bobot": 0.055,
+          "ket": "PVsyst: tilt 13°, azimuth -9° (64 modul)"
+        },
+        {
+          "tilt_deg": 13,
+          "surface_azimuth_deg": 3,
+          "bobot": 0.055,
+          "ket": "PVsyst: tilt 13°, azimuth -3° (64 modul)"
+        },
+        {
+          "tilt_deg": 13,
+          "surface_azimuth_deg": 28,
+          "bobot": 0.055,
+          "ket": "PVsyst: tilt 13°, azimuth -28° (64 modul)"
+        },
+        {
+          "tilt_deg": 13,
+          "surface_azimuth_deg": 21,
+          "bobot": 0.055,
+          "ket": "PVsyst: tilt 13°, azimuth -21° (64 modul)"
+        },
+        {
+          "tilt_deg": 10,
+          "surface_azimuth_deg": 356,
+          "bobot": 0.041,
+          "ket": "PVsyst: tilt 10°, azimuth 4° (48 modul)"
+        },
+        {
+          "tilt_deg": 10,
+          "surface_azimuth_deg": 343,
+          "bobot": 0.041,
+          "ket": "PVsyst: tilt 10°, azimuth 17° (48 modul)"
+        },
+        {
+          "tilt_deg": 10,
+          "surface_azimuth_deg": 15,
+          "bobot": 0.041,
+          "ket": "PVsyst: tilt 10°, azimuth -15° (48 modul)"
+        },
+        {
+          "tilt_deg": 10,
+          "surface_azimuth_deg": 9,
+          "bobot": 0.041,
+          "ket": "PVsyst: tilt 10°, azimuth -9° (48 modul)"
+        },
+        {
+          "tilt_deg": 10,
+          "surface_azimuth_deg": 35,
+          "bobot": 0.041,
+          "ket": "PVsyst: tilt 10°, azimuth -35° (48 modul)"
+        },
+        {
+          "tilt_deg": 10,
+          "surface_azimuth_deg": 28,
+          "bobot": 0.041,
+          "ket": "PVsyst: tilt 10°, azimuth -28° (48 modul)"
+        }
+      ]
+    },
+    {
+      "id": "bsh_t2d_link",
+      "nama": "PLTS BSH T2D Linking (Gd.628 - T2D, Bandara Soekarno-Hatta)",
+      "latitude_deg": -6.12,
+      "longitude_deg": 106.65,
+      "altitude_m": 10,
+      "tz_offset_hours": 7.0,
+      "albedo": 0.2,
+      "bidang": [
+        {
+          "tilt_deg": 13,
+          "surface_azimuth_deg": 14,
+          "bobot": 1.0,
+          "ket": "PVsyst: tilt 13°, azimuth -14° (454 modul)"
+        }
+      ]
+    },
+    {
+      "id": "bwx",
+      "nama": "PLTS BWX (Bandara Banyuwangi)",
+      "latitude_deg": -8.31,
+      "longitude_deg": 114.34,
+      "altitude_m": 10,
+      "tz_offset_hours": 7.0,
+      "albedo": 0.2,
+      "bidang": [
+        {
+          "tilt_deg": 10,
+          "surface_azimuth_deg": 352,
+          "bobot": 0.584,
+          "ket": "PVsyst: tilt 10°, azimuth 8° (38 modul)"
+        },
+        {
+          "tilt_deg": 15,
+          "surface_azimuth_deg": 352,
+          "bobot": 0.231,
+          "ket": "PVsyst: tilt 15°, azimuth 8° (15 modul)"
+        },
+        {
+          "tilt_deg": 15,
+          "surface_azimuth_deg": 172,
+          "bobot": 0.185,
+          "ket": "PVsyst: tilt 15°, azimuth -172° (12 modul)"
+        }
+      ]
+    },
+    {
+      "id": "kno_cargo",
+      "nama": "PLTS KNO Cargo (Bandara Kualanamu, atap Kargo)",
+      "latitude_deg": 3.63,
+      "longitude_deg": 98.88,
+      "altitude_m": 3,
+      "tz_offset_hours": 7.0,
+      "albedo": 0.2,
+      "bidang": [
+        {
+          "tilt_deg": 4,
+          "surface_azimuth_deg": 315,
+          "bobot": 0.588,
+          "ket": "PVsyst: tilt 4°, azimuth 135° (720 modul)"
+        },
+        {
+          "tilt_deg": 4,
+          "surface_azimuth_deg": 135,
+          "bobot": 0.412,
+          "ket": "PVsyst: tilt 4°, azimuth -45° (504 modul)"
+        }
+      ]
+    },
+    {
+      "id": "kno_admin",
+      "nama": "PLTS KNO Admin (Bandara Kualanamu, Gedung Admin)",
+      "latitude_deg": 3.63,
+      "longitude_deg": 98.88,
+      "altitude_m": 3,
+      "tz_offset_hours": 7.0,
+      "albedo": 0.2,
+      "bidang": [
+        {
+          "tilt_deg": 10,
+          "surface_azimuth_deg": 45,
+          "bobot": 1.0,
+          "ket": "PVsyst: tilt 10°, azimuth -135° (187 modul)"
+        }
       ]
     }
   ]
